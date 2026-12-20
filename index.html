@@ -23,6 +23,7 @@ header h1{font-size:30px}
 #restart,#fs{font:900 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:3px solid currentColor;background:transparent;color:var(--ink);cursor:pointer}
 #restart:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #ask{z-index:2;background:rgba(20,30,50,.75)}
+body.fs footer,body.fs #pad{display:none}body.fs main{padding-bottom:12px}
 main{flex:1;display:flex;padding:0 16px;min-height:0}
 #frame{flex:1;position:relative;display:flex;flex-direction:column;gap:10px;border-radius:22px;padding:14px;background:linear-gradient(var(--wood),var(--wood2));box-shadow:0 8px 0 #5e3816,inset 0 2px 0 rgba(255,255,255,.3);min-height:0}
 #board{width:100%;height:100%;display:block;touch-action:none}
@@ -544,11 +545,11 @@ function poll(now){
 // fullscreen: needs a tap, click or key press; hidden where the browser (or the frame we're in) doesn't allow it
 const D=document,fsEl=()=>D.fullscreenElement||D.webkitFullscreenElement;
 function toggleFs(){audio();const r=D.documentElement;try{if(fsEl())(D.exitFullscreen||D.webkitExitFullscreen).call(D);else{const p=(r.requestFullscreen||r.webkitRequestFullscreen).call(r);if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
-function paintFs(){$('fs').textContent=fsEl()?'Exit fullscreen':'Fullscreen'}
+function paintFs(){const on=!!fsEl();$('fs').textContent=on?'Exit fullscreen':'Fullscreen';D.body.classList.toggle('fs',on)}
 if(D.fullscreenEnabled||D.webkitFullscreenEnabled){$('fs').hidden=false;$('fs').onclick=()=>{$('fs').blur();toggleFs()};D.addEventListener('fullscreenchange',paintFs);D.addEventListener('webkitfullscreenchange',paintFs)}
 $('restart').onclick=()=>{audio();$('restart').blur();if(G.phase!=='title'&&G.phase!=='options'&&ask===null){showAsk(true);sfx.pick()}};
 $('yes').onclick=()=>{$('yes').blur();restart()};
-$('no').onclick=()=>{showAsk(false);sfx.no()};
+$('no').onclick=()=>{$('no').blur();showAsk(false);sfx.no()};
 $('opt').onclick=()=>{audio();$('opt').blur();G.trow=1;G.tcol=1;openOpts()};
 $('army').onclick=()=>{audio();$('army').blur();G.trow=1;G.tcol=0;openSplash(true)};
 $('splash').onclick=()=>{audio();closeSplash()};
@@ -556,8 +557,10 @@ addEventListener('pointerdown',()=>{G.lastIn=performance.now()});
 $('done').onclick=()=>{$('done').blur();closeOpts()};
 for(const n of CS_NAMES)$('cs-'+n).onclick=()=>{audio();$('cs-'+n).blur();G.orow=1;pickCs(n)};
 for(const n of SIZE_NAMES)$('sz-'+n).onclick=()=>{audio();$('sz-'+n).blur();G.orow=0;pickSize(n)};
-$('p1').onclick=()=>{G.players=1;act('a')};
-$('p2').onclick=()=>{G.players=2;act('a')};
+function clickPlayers(n){audio();$('p'+n).blur();if(G.phase!=='title'||ask!==null)return;G.trow=0;G.players=n;paintTitle();sfx.pick();newGame(n)}
+$('p1').onclick=()=>clickPlayers(1);
+$('p2').onclick=()=>clickPlayers(2);
+$('over').onclick=()=>{audio();if(G.phase==='over')act('a')};
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-ox)/cell),y=Math.floor((e.clientY-r.top-oy)/cell);
   if(x<0||y<0||x>=W||y>=H||!['pick','move','place','shop'].includes(G.phase))return;
