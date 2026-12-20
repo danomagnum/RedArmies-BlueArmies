@@ -20,7 +20,7 @@ header h1{font-size:30px}
 #turn{font-family:"Luckiest Guy",Impact,sans-serif;font-size:24px;padding:6px 18px;border-radius:99px;color:#fff;background:var(--blue);box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #turn.red{background:var(--red)}
 .hd{display:flex;gap:10px;align-items:center}
-#restart{font:900 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:3px solid currentColor;background:transparent;color:var(--ink);cursor:pointer}
+#restart,#fs{font:900 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:3px solid currentColor;background:transparent;color:var(--ink);cursor:pointer}
 #restart:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #ask{z-index:2;background:rgba(20,30,50,.75)}
 main{flex:1;display:flex;padding:0 16px;min-height:0}
@@ -70,7 +70,7 @@ footer span{display:inline-flex;align-items:center;gap:7px}
 <body>
 <header>
   <h1><span class="b">Blue</span> vs <span class="r">Red</span></h1>
-  <div class="hd"><button id="restart">Restart</button><div id="turn">Blue's turn</div></div>
+  <div class="hd"><button id="fs" hidden>Fullscreen</button><button id="restart">Restart</button><div id="turn">Blue's turn</div></div>
 </header>
 <div id="splash" hidden><canvas id="spc"></canvas></div>
 <main>
@@ -524,7 +524,7 @@ function act(k){
   }
 }
 const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',' ':'a',Enter:'a',z:'a',x:'b',Escape:'b',Backspace:'b',e:'start',Tab:'start',r:'select',q:'shop'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat&&!['up','down','left','right'].includes(k))return;act(k)});
+addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.repeat){e.preventDefault();toggleFs();return}const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat&&!['up','down','left','right'].includes(k))return;act(k)});
 const prev={},rep={},armed={};
 addEventListener('gamepaddisconnected',e=>armed[e.gamepad.index]=0);let padState='none';
 function poll(now){
@@ -541,6 +541,11 @@ function poll(now){
   }
   $('pad').textContent=padState==='ok'?'Controller ready!':padState==='blocked'?'This window blocks controllers. Open the game file in your browser to play with one.':'Press any button on your controller (or use arrow keys and Space)';
 }
+// fullscreen: needs a tap, click or key press; hidden where the browser (or the frame we're in) doesn't allow it
+const D=document,fsEl=()=>D.fullscreenElement||D.webkitFullscreenElement;
+function toggleFs(){audio();const r=D.documentElement;try{if(fsEl())(D.exitFullscreen||D.webkitExitFullscreen).call(D);else{const p=(r.requestFullscreen||r.webkitRequestFullscreen).call(r);if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function paintFs(){$('fs').textContent=fsEl()?'Exit fullscreen':'Fullscreen'}
+if(D.fullscreenEnabled||D.webkitFullscreenEnabled){$('fs').hidden=false;$('fs').onclick=()=>{$('fs').blur();toggleFs()};D.addEventListener('fullscreenchange',paintFs);D.addEventListener('webkitfullscreenchange',paintFs)}
 $('restart').onclick=()=>{audio();$('restart').blur();if(G.phase!=='title'&&G.phase!=='options'&&ask===null){showAsk(true);sfx.pick()}};
 $('yes').onclick=()=>{$('yes').blur();restart()};
 $('no').onclick=()=>{showAsk(false);sfx.no()};

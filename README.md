@@ -121,5 +121,6 @@ How many hearts a hit takes off, for each shooter and target:
 | Open the shop | X or Y | Q | Tap a shop item |
 | Skip turn | Start | E or Tab | **Skip turn** button |
 | Restart (asks first) | Select | R | **Restart** button |
+| Fullscreen on / off | — | F | **Fullscreen** button (top right) |
 
 Two controllers can be plugged in at once for 2-player games.
